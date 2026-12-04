@@ -1,0 +1,16 @@
+.dynamics-chart {
+  --d-orders: #e99a58;
+  --d-showcase: #74b6ed;
+  --d-seller: #b49ce4;
+  --d-competitor: #a4b7a2;
+  --d-stock: #63c69a;
+  --d-ads: #d7bc58;
+}
+.proc-light .dynamics-chart {
+  --d-orders: #b85c20;
+  --d-showcase: #2471ad;
+  --d-seller: #7951b3;
+  --d-competitor: #586d53;
+  --d-stock: #22815a;
+  --d-ads: #967411;
+}
