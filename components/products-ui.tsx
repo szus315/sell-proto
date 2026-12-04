@@ -1,5 +1,5 @@
 "use client";
-import { count, type Product } from "@/lib/products";
+import { count, coverDays, LOW_STOCK_DAYS, CRITICAL_STOCK_DAYS, type Product } from "@/lib/products";
 
 export function Segmented<T extends string>({
   label,
@@ -61,6 +61,20 @@ export function StockValue({ p }: { p: Product }) {
         <small>нет {p.outOfStockDays} дн</small>
       </span>
     );
+  const days = coverDays(p) ?? Infinity;
+  if (days < LOW_STOCK_DAYS) {
+    const label = new Intl.NumberFormat("ru-RU", {
+      style: "unit", unit: "day", unitDisplay: "long",
+    }).format(Math.max(1, Math.floor(days)));
+    return (
+      <span className="pd-stack">
+        <span className={days < CRITICAL_STOCK_DAYS ? "pd-down" : "text-[var(--warning)]"}>
+          {count(p.stock)}
+        </span>
+        <small>≈ {label}</small>
+      </span>
+    );
+  }
   return <>{count(p.stock)}</>;
 }
 

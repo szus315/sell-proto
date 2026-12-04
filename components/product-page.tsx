@@ -2,8 +2,6 @@
 import { useState } from "react";
 import {
   ArrowLeft,
-  CalendarDays,
-  ChevronDown,
   ExternalLink,
   LayoutDashboard,
   Wallet,
@@ -13,7 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ozonUrl, type Product } from "@/lib/products";
-import { Menu } from "./proc-ui";
+import { ProductPeriodPicker, defaultProductPeriod } from "../src/components/product-period";
 
 const sections = [
   ["Обзор", LayoutDashboard],
@@ -24,17 +22,9 @@ const sections = [
   ["AI-анализ", Sparkles],
 ] as const;
 
-const periods = [
-  "Последние 7 дней",
-  "Последние 28 дней",
-  "Последние 90 дней",
-  "Текущий месяц",
-  "Прошлый месяц",
-];
-
 export function ProductPage({ p }: { p: Product }) {
   const [tab, setTab] = useState(0),
-    [period, setPeriod] = useState(periods[1]),
+    [period, setPeriod] = useState(defaultProductPeriod),
     [title] = sections[tab];
   return (
     <div className="pc pd">
@@ -60,17 +50,7 @@ export function ProductPage({ p }: { p: Product }) {
             <ExternalLink size={14} />
             Открыть в кабинете Ozon
           </a>
-          <Menu
-            label="Отчётный период"
-            trigger={
-              <>
-                <CalendarDays size={14} />
-                {period}
-                <ChevronDown size={13} />
-              </>
-            }
-            options={periods.map((s) => [s, () => setPeriod(s)])}
-          />
+          <ProductPeriodPicker value={period} onChange={setPeriod} />
         </div>
       </div>
       <nav className="pc-tabs" aria-label="Разделы товара">
@@ -88,7 +68,7 @@ export function ProductPage({ p }: { p: Product }) {
       </nav>
       <section className="pd-placeholder" aria-label={title}>
         <b>{title}</b>
-        <span>{period} · раздел будет спроектирован в следующей итерации</span>
+        <span>Раздел будет спроектирован в следующей итерации</span>
       </section>
     </div>
   );

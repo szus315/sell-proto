@@ -23,6 +23,7 @@ export const PERIOD_END = new Date(2026, 11, 3);
 export const PERIOD_START = new Date(2026, 10, 6);
 export const OOS_HIDE_AFTER = 5;
 export const LOW_STOCK_DAYS = 14;
+export const CRITICAL_STOCK_DAYS = 7;
 
 type Seed = {
   name: string;

@@ -6,6 +6,7 @@ import {
   count,
   money,
   LOW_STOCK_DAYS,
+  CRITICAL_STOCK_DAYS,
   type Product,
 } from "@/lib/products";
 import { Segmented } from "./products-ui";
@@ -32,7 +33,7 @@ export function LowStockCard({ list }: { list: Product[] }) {
                     <b>{p.name}</b>
                     <small>{out ? "Нет в наличии" : `${count(p.stock ?? 0)} шт`}</small>
                   </span>
-                  <span className={"pd-days " + (out ? "out" : days < 7 ? "urgent" : "")}>
+                  <span className={"pd-days " + (out ? "out" : days < CRITICAL_STOCK_DAYS ? "urgent" : "")}>
                     {out ? `${p.outOfStockDays} дн без остатка` : `≈ ${Math.max(1, Math.floor(days))} дн`}
                   </span>
                 </a>
