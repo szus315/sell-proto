@@ -66,7 +66,6 @@ export function Shell() {
     return () => window.removeEventListener("hashchange", read);
   }, []);
   const ds = dsTabs.some((t) => t[0] === page),
-    app = page === "procurement" || page === "products",
     name = ds
       ? "Design System"
       : patterns.find((x) => x.id === page)?.label ||
@@ -75,10 +74,9 @@ export function Shell() {
   return (
     <div
       className={
-        "shell " +
+        "shell proc-shell " +
         (fold ? "fold " : "") +
-        (app ? "proc-shell " : "") +
-        (light && app ? "proc-light" : "")
+        (light ? "proc-light" : "")
       }
     >
       <aside className="sidebar">
@@ -153,28 +151,20 @@ export function Shell() {
             </Button>
             <i className="divider" />
             <span className="crumb">
-              {app ? (
-                <>
-                  <b className="pc-crumb-brand">SellCenter</b>
-                  <span className="pc-crumb-space">Рабочее пространство</span>
-                </>
-              ) : (
-                "Рабочее пространство"
-              )}
+              <b className="pc-crumb-brand">SellCenter</b>
+              <span className="pc-crumb-space">Рабочее пространство</span>
             </span>
             <ChevronRight size={13} />
             <strong>{name}</strong>
           </div>
           <div className="row">
-            {app && (
-              <button
-                className="pc-icon"
-                aria-label="Сменить тему"
-                onClick={() => setLight(!light)}
-              >
-                {light ? <Moon size={16} /> : <Sun size={16} />}
-              </button>
-            )}
+            <button
+              className="pc-icon"
+              aria-label="Сменить тему"
+              onClick={() => setLight(!light)}
+            >
+              {light ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
             <span className="env">
               <i />
               Демо-среда
