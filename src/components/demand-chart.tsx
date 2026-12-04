@@ -1,10 +1,12 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "../../components/products-ui";
 import { aggregateDemand, bucketLabel, demandNumber, type DemandBucket, type DemandDay, type Grain } from "../lib/product-dynamics";
 import { DemandStateMatrix } from "./demand-state-matrix";
 import { DemandChartArea, DEMAND_LEFT, DEMAND_RIGHT, type DemandSeries } from "./demand-chart-area";
+
+const emptySeries: DemandSeries[] = [];
 import "./demand-chart.css";
 
 const series = [
@@ -57,11 +59,30 @@ export function DemandChart({ data }: { data: DemandDay[] }) {
   const [enabled, setEnabled] = useState<SeriesId[]>(presets.general);
   const [grain, setGrain] = useState<Grain>("day");
   const [activeTime, setActiveTime] = useState<number | null>(null);
-  const syncId = useId();
+  const hoverFrame = useRef<number | null>(null);
+  const pendingTime = useRef<number | null>(null);
+  const onHover = useCallback((time: number | null) => {
+    if (pendingTime.current === time) return;
+    pendingTime.current = time;
+    if (hoverFrame.current !== null) return;
+    hoverFrame.current = requestAnimationFrame(() => {
+      hoverFrame.current = null;
+      setActiveTime(pendingTime.current);
+    });
+  }, []);
   const buckets = useMemo(() => aggregateDemand(data, grain), [data, grain]);
-  const activeBucket = buckets.find((bucket) => bucket.time === activeTime);
+  useEffect(() => {
+    pendingTime.current = null;
+    setActiveTime(null);
+    return () => {
+      if (hoverFrame.current !== null) cancelAnimationFrame(hoverFrame.current);
+      hoverFrame.current = null;
+    };
+  }, [buckets, enabled]);
+  const bucketsByTime = useMemo(() => new Map(buckets.map((bucket) => [bucket.time, bucket])), [buckets]);
+  const activeBucket = activeTime === null ? undefined : bucketsByTime.get(activeTime);
   const has = (id: SeriesId) => enabled.includes(id);
-  const groups = [
+  const groups = useMemo(() => [
     { id: "prices", title: "Цены · ₽", ids: ["showcase", "seller", "competitor"], height: 210 },
     { id: "orders", title: "Заказы · шт", ids: ["orders"], height: 145 },
     { id: "stock", title: "Остатки · шт", ids: ["stock"], height: 145 },
@@ -69,8 +90,8 @@ export function DemandChart({ data }: { data: DemandDay[] }) {
   ].map((group) => ({
     ...group,
     series: series.filter((s): s is typeof series[number] & DemandSeries =>
-      group.ids.includes(s.id) && has(s.id)),
-  })).filter((group) => group.series.length > 0);
+      group.ids.includes(s.id) && enabled.includes(s.id)),
+  })).filter((group) => group.series.length > 0), [enabled]);
   const left = DEMAND_LEFT;
   const right = DEMAND_RIGHT;
   const start = buckets[0]?.start ?? 0, end = buckets[buckets.length - 1]?.end ?? 1;
@@ -104,15 +125,15 @@ export function DemandChart({ data }: { data: DemandDay[] }) {
         {groups.map((group, index) => <div key={group.id} className={index > 0 ? "border-t border-[var(--line)]" : ""}>
           <DemandChartArea buckets={buckets} series={group.series} title={group.title}
             priceScale={group.id === "prices"} height={group.height}
-            showTimeAxis={index === groups.length - 1} syncId={syncId}
-            activeTime={activeBucket?.time ?? null} onHover={setActiveTime} />
+            showTimeAxis={index === groups.length - 1}
+            activeTime={activeBucket?.time ?? null} onHover={onHover} />
         </div>)}
-        {!groups.length && <DemandChartArea buckets={buckets} series={[]} title="" height={8}
-          showTimeAxis syncId={syncId} activeTime={activeBucket?.time ?? null} onHover={setActiveTime} />}
+        {!groups.length && <DemandChartArea buckets={buckets} series={emptySeries} title="" height={8}
+          showTimeAxis activeTime={activeBucket?.time ?? null} onHover={onHover} />}
         {(has("oos") || has("advertising")) && <DemandStateMatrix
           buckets={buckets} start={start} end={end} left={left} right={right}
           showStock={has("oos")} showAds={has("advertising")}
-          activeTime={activeBucket?.time ?? null} onHover={setActiveTime} />}
+          activeTime={activeBucket?.time ?? null} onHover={onHover} />}
       </div>
       </div>
       {activeBucket && <div className="pointer-events-none absolute right-4 top-10 z-20">
