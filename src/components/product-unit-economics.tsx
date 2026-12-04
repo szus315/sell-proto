@@ -114,8 +114,8 @@ export function ProductUnitEconomics({ current, previous }: { current: Economics
                     <span>{row.label}</span>
                   </div>
                 </td>
-                <td className={`px-4 py-2 text-right ${row.id === "profit" && row.now !== null && row.now !== 0 ? row.now > 0 ? "text-[var(--success)]" : "text-[var(--error)]" : ""}`}>{display(row.now, current)}</td>
-                <td className={`px-4 py-2 text-right ${row.id === "profit" && row.prev !== null && row.prev !== 0 ? row.prev > 0 ? "text-[var(--success)]" : "text-[var(--error)]" : "text-[var(--sub)]"}`}>{display(row.prev, previous)}</td>
+                <td className={`px-4 py-2 text-right ${row.now === null || (perUnit && !current.sold) ? "text-[var(--sub)]" : expense ? "text-[var(--error)]" : row.id === "revenue" || row.now > 0 ? "text-[var(--success)]" : row.now < 0 ? "text-[var(--error)]" : ""}`}>{display(row.now, current)}</td>
+                <td className={`px-4 py-2 text-right ${row.prev === null || (perUnit && !previous.sold) ? "text-[var(--sub)]" : expense ? "text-[var(--error)]" : row.id === "revenue" || row.prev > 0 ? "text-[var(--success)]" : row.prev < 0 ? "text-[var(--error)]" : "text-[var(--sub)]"}`}>{display(row.prev, previous)}</td>
                 <td className="px-4 py-2 text-right text-[var(--sub)]">{hidden ? "—" : ratioLabel(shareOf(row.now, current.revenue))}</td>
               </tr>;
             })}
