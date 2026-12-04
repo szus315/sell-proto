@@ -71,7 +71,7 @@ export function ProductUnitEconomics({ current, previous }: { current: Economics
         </div>
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
           {rows.filter((row) => row.id !== "revenue").map((row) => <button key={row.id}
-            className="flex items-center gap-1.5 text-[10px] text-[var(--sub)]"
+            className={`flex items-center gap-1.5 text-[10px] transition-colors transition-opacity ${active === row.id ? "text-[var(--foreground)]" : "text-[var(--sub)]"}`}
             style={{ opacity: excluded.has(row.id as ExpenseId) || active && active !== row.id ? 0.4 : 1 }}
             onMouseEnter={() => setActive(row.id)} onMouseLeave={() => setActive(null)}
             onFocus={() => setActive(row.id)} onBlur={() => setActive(null)}>
@@ -100,8 +100,8 @@ export function ProductUnitEconomics({ current, previous }: { current: Economics
               return <tr key={row.id} tabIndex={0}
                 onMouseEnter={() => setActive(row.id)} onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(row.id)} onBlur={() => setActive(null)}
-                className={`border-b border-[var(--line)] last:border-b-0 ${row.id === "profit" ? "border-t-2 border-t-[var(--border)] font-semibold" : ""}`}
-                style={{ opacity: hidden ? 0.4 : 1, background: active === row.id ? "var(--selected)" : undefined }}>
+                className={`border-b border-[var(--line)] transition-colors last:border-b-0 ${row.id === "profit" ? "border-t-2 border-t-[var(--border)] font-bold" : ""}`}
+                style={{ opacity: hidden ? 0.4 : 1, background: active === row.id ? "var(--elevated)" : row.id === "profit" ? "color-mix(in srgb, var(--elevated) 45%, transparent)" : undefined }}>
                 <td className="px-4 py-2">
                   <div className="flex items-center gap-2">
                     {expense ? <button className="shrink-0 text-[var(--sub)] hover:text-[var(--copper)]"
@@ -109,11 +109,13 @@ export function ProductUnitEconomics({ current, previous }: { current: Economics
                       title={hidden ? "Вернуть в расчёт" : "Исключить из расчёта"} onClick={() => toggle(row.id as ExpenseId)}>
                       {hidden ? <EyeOff size={13} /> : <Eye size={13} />}
                     </button> : <span className="w-[13px]" />}
+                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-sm"
+                      style={{ background: expense ? row.color : undefined }} />
                     <span>{row.label}</span>
                   </div>
                 </td>
-                <td className={`px-4 py-2 text-right ${row.now !== null && row.now < 0 ? "text-[var(--error)]" : ""}`}>{display(row.now, current)}</td>
-                <td className={`px-4 py-2 text-right ${row.prev !== null && row.prev < 0 ? "text-[var(--error)]" : "text-[var(--sub)]"}`}>{display(row.prev, previous)}</td>
+                <td className={`px-4 py-2 text-right ${row.id === "profit" && row.now !== null && row.now !== 0 ? row.now > 0 ? "text-[var(--success)]" : "text-[var(--error)]" : ""}`}>{display(row.now, current)}</td>
+                <td className={`px-4 py-2 text-right ${row.id === "profit" && row.prev !== null && row.prev !== 0 ? row.prev > 0 ? "text-[var(--success)]" : "text-[var(--error)]" : "text-[var(--sub)]"}`}>{display(row.prev, previous)}</td>
                 <td className="px-4 py-2 text-right text-[var(--sub)]">{hidden ? "—" : ratioLabel(shareOf(row.now, current.revenue))}</td>
               </tr>;
             })}
