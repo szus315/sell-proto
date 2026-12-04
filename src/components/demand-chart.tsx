@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useId, useMemo, useState } from "react";
 import { Segmented } from "../../components/products-ui";
-import { aggregateDemand, bucketLabel, demandDate, demandNumber, type DemandBucket, type DemandDay, type Grain } from "../lib/product-dynamics";
+import { aggregateDemand, bucketLabel, demandNumber, type DemandBucket, type DemandDay, type Grain } from "../lib/product-dynamics";
 import { DemandStateMatrix } from "./demand-state-matrix";
+import { DemandChartArea, DEMAND_LEFT, DEMAND_RIGHT, type DemandSeries } from "./demand-chart-area";
 import "./demand-chart.css";
 
 const series = [
@@ -57,12 +57,22 @@ export function DemandChart({ data }: { data: DemandDay[] }) {
   const [enabled, setEnabled] = useState<SeriesId[]>(presets.general);
   const [grain, setGrain] = useState<Grain>("day");
   const [activeTime, setActiveTime] = useState<number | null>(null);
+  const syncId = useId();
   const buckets = useMemo(() => aggregateDemand(data, grain), [data, grain]);
   const activeBucket = buckets.find((bucket) => bucket.time === activeTime);
   const has = (id: SeriesId) => enabled.includes(id);
-  const prices = has("showcase") || has("seller") || has("competitor");
-  const left = 68 + (has("orders") ? 52 : 0) + (has("stock") ? 52 : 0);
-  const right = 8 + (prices ? 64 : 0) + (has("ads") ? 64 : 0);
+  const groups = [
+    { id: "prices", title: "Цены · ₽", ids: ["showcase", "seller", "competitor"], height: 210 },
+    { id: "orders", title: "Заказы · шт", ids: ["orders"], height: 145 },
+    { id: "stock", title: "Остатки · шт", ids: ["stock"], height: 145 },
+    { id: "promotion", title: "Продвижение · ₽", ids: ["ads"], height: 145 },
+  ].map((group) => ({
+    ...group,
+    series: series.filter((s): s is typeof series[number] & DemandSeries =>
+      group.ids.includes(s.id) && has(s.id)),
+  })).filter((group) => group.series.length > 0);
+  const left = DEMAND_LEFT;
+  const right = DEMAND_RIGHT;
   const start = buckets[0]?.start ?? 0, end = buckets[buckets.length - 1]?.end ?? 1;
   function selectPreset(value: Preset) {
     setPreset(value);
@@ -74,7 +84,7 @@ export function DemandChart({ data }: { data: DemandDay[] }) {
     setPreset("custom");
     setActiveTime(null);
   }
-  return <section className="pc-panel dynamics-chart overflow-hidden" aria-label="График спроса">
+  return <section className="pc-panel dynamics-chart" aria-label="График спроса" style={{ overflow: "visible" }}>
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-3">
       <Segmented label="Пресет графика" value={preset} onChange={selectPreset}
         options={[["general", "Общая"], ["prices", "Цены"], ["stock", "Остатки"], ["promotion", "Продвижение"], ["custom", "Свой"]]} />
@@ -91,45 +101,14 @@ export function DemandChart({ data }: { data: DemandDay[] }) {
     {!enabled.length ? <div className="flex h-96 items-center justify-center text-sm text-[var(--muted-foreground)]">Выберите показатели в легенде</div> : <div className="relative">
       <div className="overflow-x-auto pb-3">
       <div className="relative" style={{ minWidth: Math.max(740, buckets.length * 14 + left + right) }}>
-        <div className="h-[390px] px-0">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-            <ComposedChart data={buckets} margin={{ top: 26, bottom: 0, left: 68, right: 8 }} accessibilityLayer
-              onMouseMove={(state) => {
-                const time = state.activeLabel == null ? null : Number(state.activeLabel);
-                setActiveTime(time !== null && Number.isFinite(time) ? time : null);
-              }}
-              onMouseLeave={() => setActiveTime(null)}>
-              <CartesianGrid vertical={false} stroke="var(--line)" strokeOpacity={0.45} strokeDasharray="2 5" />
-              <XAxis dataKey="time" type="number" scale="time" domain={[start, end]} allowDataOverflow
-                ticks={buckets.filter((_, i) => i % Math.max(1, Math.ceil(buckets.length / 7)) === 0).map((b) => b.time)}
-                tickFormatter={(value) => demandDate(buckets.find((b) => b.time === value)?.start ?? value)}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false} height={30} />
-              <YAxis yAxisId="orders" hide={!has("orders")} width={has("orders") ? 52 : 0} domain={[0, "auto"]} allowDecimals={false}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false}
-                label={{ value: "Заказы, шт", position: "top", fill: "var(--muted-foreground)", fontSize: 10 }} />
-              <YAxis yAxisId="stock" hide={!has("stock")} width={has("stock") ? 52 : 0} domain={[0, "auto"]} allowDecimals={false}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false}
-                label={{ value: "Остаток, шт", position: "top", fill: "var(--muted-foreground)", fontSize: 10 }} />
-              <YAxis yAxisId="price" orientation="right" hide={!prices} width={prices ? 64 : 0} domain={[0, "auto"]}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false}
-                label={{ value: "Цена, ₽", position: "top", fill: "var(--muted-foreground)", fontSize: 10 }} />
-              <YAxis yAxisId="ads" orientation="right" hide={!has("ads")} width={has("ads") ? 64 : 0} domain={[0, "auto"]}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false}
-                label={{ value: "Реклама, ₽", position: "top", fill: "var(--muted-foreground)", fontSize: 10 }} />
-              <Tooltip cursor={false} content={() => null} />
-              {activeBucket && <ReferenceLine x={activeBucket.time} yAxisId="orders" stroke="var(--sub)" strokeDasharray="3 3" />}
-              {has("orders") && <Bar dataKey="orders" yAxisId="orders" fill="var(--d-orders)" fillOpacity={0.58}
-                barSize={Math.max(2, Math.min(16, 360 / buckets.length))} radius={[2, 2, 0, 0]} isAnimationActive={false} />}
-              {!has("orders") && !prices && !has("stock") && !has("ads") &&
-                <Line dataKey="orders" yAxisId="orders" stroke="transparent" dot={false} activeDot={false} isAnimationActive={false} />}
-              {series.filter((s) => has(s.id) && ["showcase", "seller", "competitor", "stock", "ads"].includes(s.id)).map((s) =>
-                <Line key={s.id} dataKey={s.id} yAxisId={s.id === "stock" ? "stock" : s.id === "ads" ? "ads" : "price"}
-                  type={s.id === "stock" ? "stepAfter" : "linear"} stroke={s.color} strokeWidth={2}
-                  strokeDasharray={s.id === "competitor" ? "5 4" : undefined} dot={buckets.length <= 3 ? { r: 3 } : false}
-                  activeDot={{ r: 4 }} connectNulls={false} isAnimationActive={false} />)}
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
+        {groups.map((group, index) => <div key={group.id} className={index > 0 ? "border-t border-[var(--line)]" : ""}>
+          <DemandChartArea buckets={buckets} series={group.series} title={group.title}
+            priceScale={group.id === "prices"} height={group.height}
+            showTimeAxis={index === groups.length - 1} syncId={syncId}
+            activeTime={activeBucket?.time ?? null} onHover={setActiveTime} />
+        </div>)}
+        {!groups.length && <DemandChartArea buckets={buckets} series={[]} title="" height={8}
+          showTimeAxis syncId={syncId} activeTime={activeBucket?.time ?? null} onHover={setActiveTime} />}
         {(has("oos") || has("advertising")) && <DemandStateMatrix
           buckets={buckets} start={start} end={end} left={left} right={right}
           showStock={has("oos")} showAds={has("advertising")}
