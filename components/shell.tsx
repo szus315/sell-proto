@@ -31,23 +31,15 @@ import { TaskConsole } from "./task-console";
 import { Procurement } from "./procurement";
 import { Products } from "./products";
 import { Sun, Moon, CalendarDays, Settings2, Boxes } from "lucide-react";
-const procNav = [
-  ["dashboard", "Дашборд", PanelsTopLeft],
-  ["products", "Товары", Boxes],
-  ["orders", "План", CalendarDays],
-  ["tasks", "Действия", ListChecks],
-  ["procurement", "Закупки", Package],
-  ["analytics", "Анализы", ChartNoAxesCombined],
-  ["settings", "Настройки", Settings2],
-] as const;
 const nav = [
   ["dashboard", "Дашборд", PanelsTopLeft],
+  ["products", "Товары", Boxes],
   ["orders", "Заказы", ShoppingBag],
   ["analytics", "Экономика", ChartNoAxesCombined],
   ["procurement", "Закупки", Package],
   ["operations", "Синхронизация", RefreshCw],
   ["tasks", "Задачи", ListChecks],
-  ["settings", "Подключение", Cable],
+  ["settings", "Настройки", Settings2],
   ["resources", "Администрирование", ShieldCheck],
 ] as const;
 const dsTabs = [
@@ -58,13 +50,15 @@ const dsTabs = [
 export function Shell() {
   const [page, setPage] = useState("procurement"),
     [sub, setSub] = useState(""),
+    [ready, setReady] = useState(false),
     [light, setLight] = useState(false),
     [fold, setFold] = useState(false);
   useEffect(() => {
     const read = () => {
       const [v, s = ""] = (window.location.hash.slice(1) || "procurement").split("/");
-      setPage([...nav, ...procNav, ...dsTabs].some((t) => t[0] === v) ? v : "system");
+      setPage([...nav, ...dsTabs].some((t) => t[0] === v) ? v : "system");
       setSub(s);
+      setReady(true);
       window.scrollTo(0, 0);
     };
     read();
@@ -76,7 +70,8 @@ export function Shell() {
     name = ds
       ? "Design System"
       : patterns.find((x) => x.id === page)?.label ||
-        [...procNav, ...nav].find((x) => x[0] === page)?.[1];
+        nav.find((x) => x[0] === page)?.[1];
+  if (!ready) return null;
   return (
     <div
       className={
@@ -108,7 +103,7 @@ export function Shell() {
         </div>
         <div className="nav-label">РАБОЧАЯ ОБЛАСТЬ</div>
         <nav>
-          {(app ? procNav : nav).map(([id, n, I]) => (
+          {nav.map(([id, n, I]) => (
             <a
               key={id}
               className={page === id ? "selected" : ""}
@@ -123,23 +118,19 @@ export function Shell() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          {!app && (
-            <>
-              <div className="nav-label">БИБЛИОТЕКА</div>
-              <nav>
-                <a
-                  href="#system"
-                  className={ds ? "selected" : ""}
-                  aria-current={ds ? "page" : undefined}
-                  aria-label="Design System"
-                  title="Design System"
-                >
-                  <SquareStack size={17} />
-                  <span>Design System</span>
-                </a>
-              </nav>
-            </>
-          )}
+          <div className="nav-label">БИБЛИОТЕКА</div>
+          <nav>
+            <a
+              href="#system"
+              className={ds ? "selected" : ""}
+              aria-current={ds ? "page" : undefined}
+              aria-label="Design System"
+              title="Design System"
+            >
+              <SquareStack size={17} />
+              <span>Design System</span>
+            </a>
+          </nav>
           <div className="account">
             <span className="avatar">АК</span>
             <div>
