@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ozonUrl, type Product } from "@/lib/products";
 import { ProductPeriodPicker, defaultProductPeriod } from "../src/components/product-period";
+import { ProductEconomics } from "../src/components/product-economics";
 
 const sections = [
   ["Обзор", LayoutDashboard],
@@ -66,10 +67,14 @@ export function ProductPage({ p }: { p: Product }) {
           </button>
         ))}
       </nav>
-      <section className="pd-placeholder" aria-label={title}>
-        <b>{title}</b>
-        <span>Раздел будет спроектирован в следующей итерации</span>
-      </section>
+      {tab === 1 ? (
+        <ProductEconomics p={p} period={period} />
+      ) : (
+        <section className="pd-placeholder" aria-label={title}>
+          <b>{title}</b>
+          <span>Раздел будет спроектирован в следующей итерации</span>
+        </section>
+      )}
     </div>
   );
 }
