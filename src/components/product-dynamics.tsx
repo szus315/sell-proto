@@ -64,10 +64,9 @@ export function ProductDynamics({ p, period }: { p: Product; period: ProductPeri
           </div>;
         })}
       </section>
-      <div className="flex flex-wrap justify-between gap-2 text-[10px] text-[var(--muted-foreground)]">
-        <span>По дате заказа · демо-данные</span>
-        <span className={current.coverage < 0.9 ? "text-[var(--warning)]" : ""}>История остатков: {demandNumber(current.coverage * 100)}%{current.unknownDays ? ` · нет данных за ${current.unknownDays} дн` : ""}</span>
-      </div>
+      {current.unknownDays > 0 && <div className="text-[10px] text-[var(--warning)]" role="status">
+        Нет данных об остатках за {current.unknownDays} дн · покрытие {demandNumber(current.coverage * 100)}%
+      </div>}
       <DemandChart data={data} />
     </div>
   </TooltipProvider>;
