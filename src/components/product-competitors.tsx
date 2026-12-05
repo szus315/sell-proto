@@ -9,6 +9,7 @@ import { competitorData } from "../lib/product-competitors";
 import type { ProductPeriod } from "./product-period";
 import { CompetitorComparison } from "./competitor-comparison";
 import { CompetitorHistory } from "./competitor-history";
+import { SearchPositions } from "./search-positions";
 import "./product-competitors.css";
 
 export function ProductCompetitors({ p, period }: { p: Product; period: ProductPeriod }) {
@@ -61,7 +62,7 @@ export function ProductCompetitors({ p, period }: { p: Product; period: ProductP
         </div>
         <button className="pc-btn" onClick={() => setMonitoring(true)}><Radar size={14} />Мониторинг</button>
       </nav>
-      {view === "search" && <div className="pd-placeholder"><b>Поисковые позиции</b><span>Подраздел будет доступен в следующей итерации.</span></div>}
+      {view === "search" && <SearchPositions product={p} rivals={data.rivals} period={period} />}
       <div hidden={view !== "comparison"}>
         {data.rivals.length === 1 ? <div className="pd-placeholder"><b>Прямые конкуренты не настроены</b><span>Добавление отслеживаемых товаров появится в разделе «Мониторинг».</span><button className="pc-btn mt-2" onClick={() => setMonitoring(true)}>Мониторинг</button></div> :
           <div ref={scroll} className="competitor-scroll" data-compact={viewport.compact} style={{ height: viewport.height }} aria-label="Сравнение и историческая динамика">
