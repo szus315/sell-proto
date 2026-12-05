@@ -19,6 +19,9 @@ const RivalPlot = memo(function RivalPlot({ rows, lines, domain, start, end, kin
         tickFormatter={(value) => demandDate(value)} tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false} />
       <YAxis orientation="right" width={48} domain={domain} allowDataOverflow tickCount={4} tickFormatter={(value) => competitorNumber(value, kind === "share" ? "%" : "")}
         tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false} />
+      {kind !== "share" && lines.map((line) => <Line key={`gap-${line.id}`} dataKey={line.id} type="linear" stroke={line.color}
+        strokeWidth={highlight === line.id ? 2.5 : 1.6} strokeOpacity={highlight && highlight !== line.id ? 0.08 : 0.35}
+        strokeDasharray={line.id === "median" ? "1 5" : "3 5"} dot={false} activeDot={false} connectNulls isAnimationActive={false} />)}
       {lines.map((line) => kind === "share" ? <Area key={line.id} dataKey={line.id} stackId="share" type="linear" stroke={line.color} fill={line.color}
         strokeWidth={highlight === line.id ? 2 : 1} fillOpacity={highlight && highlight !== line.id ? 0.13 : 0.45} strokeOpacity={highlight && highlight !== line.id ? 0.25 : 1}
         isAnimationActive={false} connectNulls={false} activeDot={false} /> : <Line key={line.id} dataKey={line.id} type="linear" stroke={line.color}
@@ -52,9 +55,9 @@ export function CompetitorHistoryArea({ buckets, selected, all, kind, showMedian
   }, [buckets, selected, all, kind, showMedian]);
   const start = buckets[0]?.start ?? 0, end = buckets.at(-1)?.end ?? 1;
   const bottom = kind === "price" ? 0 : 28;
-  return <div className={`relative ${kind === "price" ? "h-[190px]" : "h-[180px] border-t border-[var(--line)]"}`}>
+  return <div className={`relative min-h-[160px] flex-1 ${kind === "price" ? "" : "border-t border-[var(--line)]"}`}>
     <span className="pointer-events-none absolute top-2 text-[11px] text-[var(--sub)]" style={{ left: RIVAL_LEFT }}>{kind === "price" ? "Цены · ₽" : kind === "share" ? "Продажи · % выборки" : "Продажи · шт"}</span>
-    <div className="pointer-events-none h-full"><RivalPlot rows={rows} lines={lines} domain={domain} start={start} end={end} kind={kind} highlight={highlight} /></div>
+    <div className="pointer-events-none absolute inset-0"><RivalPlot rows={rows} lines={lines} domain={domain} start={start} end={end} kind={kind} highlight={highlight} /></div>
     <div className="absolute" tabIndex={0} aria-label={`${kind === "price" ? "Цены" : "Продажи"}: стрелки для выбора даты`}
       style={{ left: RIVAL_LEFT, right: RIVAL_RIGHT, top: 28, bottom }}
       onPointerMove={(event) => {

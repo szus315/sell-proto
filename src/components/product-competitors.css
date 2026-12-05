@@ -1,16 +1,27 @@
 .competitor-scroll {
   position: relative;
   min-width: 0;
+  overflow: hidden;
+  scroll-behavior: auto;
+  scrollbar-width: none;
 }
+.competitor-scroll::-webkit-scrollbar { display: none; }
 .competitor-section {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  height: 100%;
   min-height: 0;
+  overflow: hidden;
+  overflow-anchor: none;
   padding: 1px 1px 0;
 }
-.competitor-section + .competitor-section {
-  margin-top: 16px;
+.competitor-section-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 .competitor-section-link {
   display: flex;
@@ -27,30 +38,29 @@
   color: var(--copper);
   background: var(--selected);
 }
-.competitor-scroll[data-snap="true"] {
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
+.competitor-root :is(.competitor-section-content, .competitor-table-scroll, .competitor-chart-scroll, .competitor-products > div) {
+  overscroll-behavior-y: contain;
   scrollbar-width: thin;
 }
-.competitor-scroll[data-snap="true"] > .competitor-section {
-  height: 100%;
-  overflow: hidden;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  margin-top: 0;
+.competitor-scroll[data-compact="true"] .competitor-section-content {
+  display: block;
+  overflow: auto;
 }
-.competitor-scroll[data-snap="false"] .competitor-table-scroll {
+.competitor-scroll[data-compact="true"] .competitor-table-scroll {
   max-height: 65vh;
   flex: none;
 }
-.competitor-scroll[data-snap="false"] .competitor-chart-scroll {
-  max-height: 700px;
+.competitor-scroll[data-compact="true"] .competitor-history-layout {
+  display: flex;
+  flex-direction: column;
 }
-.competitor-scroll[data-snap="false"] .competitor-products {
-  max-height: 560px;
+.competitor-scroll[data-compact="true"] .competitor-history-layout > div:first-child {
+  height: max(480px, 70vh);
+  flex: none;
 }
-.competitor-root :is(.competitor-table-scroll, .competitor-chart-scroll, .competitor-products > div) {
-  scrollbar-width: thin;
+.competitor-scroll[data-compact="true"] .competitor-products {
+  max-height: 420px;
+  flex: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .competitor-scroll { scroll-behavior: auto; }

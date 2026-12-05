@@ -30,25 +30,33 @@ export function CompetitorHistory({ data }: { data: RivalDataset }) {
   const hidden = rivals.filter((r) => !chosen.has(r.id));
   return <div className="competitor-history-layout grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(210px,1fr)]">
     <div className="relative flex min-h-0 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] p-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] p-3">
         <Segmented label="Гранулярность истории конкурентов" value={grain} onChange={(v) => { setGrain(v); onInspect(null, null); }} options={[["day", "Дни"], ["week", "Недели"], ["month", "Месяцы"]]} />
         <Segmented label="Отображение продаж" value={mode} onChange={(v) => { setMode(v); onInspect(null, null); }} options={[["count", "Количество"], ["share", "Доля"]]} />
         <button className={`flex items-center gap-1.5 text-[11px] ${showMedian ? "text-[var(--sub)]" : "text-[var(--muted-foreground)] opacity-50"}`} aria-pressed={showMedian} onClick={() => setShowMedian(!showMedian)}>
           <i className="h-2.5 w-2.5 rounded-[2px] border border-[var(--sub)]" style={{ background: showMedian ? "var(--sub)" : "transparent" }} />Медиана цен
         </button>
       </div>
-      <div className="competitor-chart-scroll min-h-0 flex-1 overflow-auto pb-3">
-        <div style={{ minWidth: Math.max(580, buckets.length * 14 + RIVAL_LEFT + RIVAL_RIGHT) }}>
+      <div className="competitor-chart-scroll flex min-h-0 flex-1 flex-col overflow-auto pb-3">
+        <div className="flex flex-1 flex-col" style={{ minWidth: Math.max(580, buckets.length * 14 + RIVAL_LEFT + RIVAL_RIGHT) }}>
           <CompetitorHistoryArea buckets={buckets} selected={selected} all={data.rivals} kind="price" showMedian={showMedian}
             activeTime={active?.time ?? null} highlight={inspect.id} onInspect={onInspect} />
           <CompetitorHistoryArea buckets={buckets} selected={selected} all={data.rivals} kind={mode === "share" ? "share" : "sales"} showMedian={false}
             activeTime={active?.time ?? null} highlight={inspect.id} onInspect={onInspect} />
-          {mode === "share" && hidden.length > 0 && <div className="px-3 py-1 text-[10px] text-[var(--muted-foreground)]">Остальные · {hidden.length} товаров — включены в доли</div>}
-          {buckets.some((b) => b.total === null) && <div className="px-3 py-1 text-[10px] text-[var(--warning)]">Пробелы в истории · доли не рассчитаны для неполных интервалов</div>}
-          {!selected.length && <div className="px-3 py-1 text-[11px] text-[var(--muted-foreground)]">Выберите товары в панели справа</div>}
-          <div className="mt-2 flex flex-col gap-1" style={{ marginLeft: RIVAL_LEFT, marginRight: RIVAL_RIGHT }}>
+          {mode === "share" && hidden.length > 0 && <div className="shrink-0 px-3 py-1 text-[10px] text-[var(--muted-foreground)]">Остальные · {hidden.length} товаров — включены в доли</div>}
+          {buckets.some((b) => b.total === null) && <div className="shrink-0 px-3 py-1 text-[10px] text-[var(--warning)]">Пробелы в истории · доли не рассчитаны для неполных интервалов</div>}
+          {!selected.length && <div className="shrink-0 px-3 py-1 text-[11px] text-[var(--muted-foreground)]">Выберите товары в панели справа</div>}
+          <div className="mt-2 shrink-0 border-t border-[var(--line)] pt-2">
+            <div className="mb-1 flex items-center justify-between gap-3 px-3 text-[10px] text-[var(--sub)]">
+              <span className="font-medium">Наличие товаров</span>
+              <div className="flex items-center gap-3">
+                {[["var(--success)", "в наличии"], ["var(--error)", "нет в наличии"], ["var(--muted-foreground)", "нет данных"]].map(([color, label]) =>
+                  <span key={label} className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-[2px]" style={{ background: color }} />{label}</span>)}
+              </div>
+            </div>
+          <div className="flex flex-col gap-1" style={{ marginLeft: RIVAL_LEFT, marginRight: RIVAL_RIGHT }}>
             {selected.map((r) => <div key={r.id} className="relative h-4" role="group" aria-label={`Наличие: ${r.name}`}>
-              <span className="absolute top-0 w-24 truncate text-[10px] leading-4 text-[var(--sub)]" style={{ left: 8 - RIVAL_LEFT }} title={r.name}>{r.own ? "Наш товар" : r.name.split(" · ").at(-1)}</span>
+              <span className="absolute top-0 flex w-24 items-center gap-1 text-[10px] leading-4 text-[var(--sub)]" style={{ left: 8 - RIVAL_LEFT }} title={r.name}><i className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: r.color }} /><span className="truncate">{r.own ? "Наш товар" : r.name.split(" · ").at(-1)}</span></span>
               {buckets.map((bucket) => {
                 const value = bucket.values[r.id];
                 const parts = [{ n: value.inStock, color: "var(--success)" }, { n: value.outStock, color: "var(--error)" }, { n: value.unknown, color: "var(--muted-foreground)" }];
@@ -62,6 +70,7 @@ export function CompetitorHistory({ data }: { data: RivalDataset }) {
               })}
             </div>)}
           </div>
+          </div>
         </div>
       </div>
       {active && <div className="pointer-events-none absolute right-3 top-14 z-30 max-w-[95%] rounded border border-[var(--border)] bg-[var(--elevated)] p-2 text-[10px]">
@@ -71,10 +80,10 @@ export function CompetitorHistory({ data }: { data: RivalDataset }) {
           const val = active.values[r.id];
           return <div key={r.id} className="flex items-center justify-between gap-3 py-0.5">
             <span className="flex max-w-36 items-center gap-1 truncate"><i className="h-2 w-2 shrink-0 rounded-sm" style={{ background: r.color }} />{r.own ? "Наш товар" : r.name.split(" · ").at(-1)}</span>
-            <span>{fmt(val.price, " ₽")} · {mode === "share" ? fmt(active.total && val.sales !== null ? val.sales / active.total * 100 : null, "%", 1) : fmt(val.sales, " шт")} · {val.inStock}/{val.outStock}/{val.unknown}</span>
+            <span>{val.price === null ? "Нет данных" : fmt(val.price, " ₽")} · {mode === "share" ? fmt(active.total && val.sales !== null ? val.sales / active.total * 100 : null, "%", 1) : val.sales === null ? "Нет данных" : fmt(val.sales, " шт")} · {val.inStock}/{val.outStock}/{val.unknown}</span>
           </div>;
         })}
-        {showMedian && <div className="mt-1 border-t border-[var(--border)] pt-1">Медиана конкурентов: {fmt(active.median, " ₽")}</div>}
+        {showMedian && <div className="mt-1 border-t border-[var(--border)] pt-1">Медиана конкурентов: {active.median === null ? "Нет данных" : fmt(active.median, " ₽")}</div>}
         {mode === "share" && hidden.length > 0 && <div>Остальные: {fmt(active.total ? hidden.reduce((sum, r) => sum + active.values[r.id].sales!, 0) / active.total * 100 : null, "%", 1)}</div>}
         <div className="mt-1 text-[var(--muted-foreground)]">Наличие: в наличии / отсутствует / нет данных</div>
       </div>}
