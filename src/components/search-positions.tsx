@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Info } from "lucide-react";
 import type { Product } from "../../lib/products";
 import type { Rival } from "../lib/product-competitors";
@@ -28,6 +28,40 @@ export function SearchPositions({ product, rivals, period }: { product: Product;
   const days = useMemo(() => phrase ? dailySearch(data.current.history[phrase.id]) : [], [data, phrase]);
   const current = useMemo(() => searchMetrics(data.current, data.phrases), [data]);
   const previous = useMemo(() => searchMetrics(data.previous, data.phrases), [data]);
+  const workspace = useRef<HTMLDivElement>(null), panels = useRef<HTMLDivElement>(null);
+  const historyPanel = useRef<HTMLElement>(null), matrixPanel = useRef<HTMLElement>(null);
+  const [section, setSection] = useState(0);
+  const activeSection = useRef(0), navigated = useRef(false);
+  const [viewport, setViewport] = useState({ height: 480, desktop: false });
+  useLayoutEffect(() => {
+    const element = workspace.current;
+    if (!element) return;
+    const measure = () => {
+      const desktop = window.innerWidth >= 1024;
+      const height = Math.max(380, Math.floor(window.innerHeight - element.getBoundingClientRect().top - 16));
+      setViewport((old) => old.height === height && old.desktop === desktop ? old : { height, desktop });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element.closest(".pd") ?? element);
+    window.addEventListener("resize", measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
+  }, [product.id, data.phrases.length]);
+  useLayoutEffect(() => {
+    const target = activeSection.current === 0 ? historyPanel.current : matrixPanel.current;
+    if (target) panels.current?.scrollTo({ top: target.offsetTop, behavior: "auto" });
+  }, [viewport.height, viewport.desktop]);
+  useEffect(() => {
+    if (navigated.current) (section === 0 ? historyPanel.current : matrixPanel.current)?.focus({ preventScroll: true });
+  }, [section]);
+  function go(index: number) {
+    const target = index === 0 ? historyPanel.current : matrixPanel.current;
+    if (!target || !panels.current) return;
+    activeSection.current = index;
+    navigated.current = true;
+    setSection(index);
+    panels.current.scrollTo({ top: target.offsetTop, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
   function choosePhrase(id: string) {
     setSelection((old) => old.phraseId === id ? old : { phraseId: id, ids: defaultSearchSelection(rivals, data.current.summaries[id]), highlighted: null });
   }
@@ -36,6 +70,7 @@ export function SearchPositions({ product, rivals, period }: { product: Product;
       const ids = old.phraseId === phraseId ? old.ids : defaultSearchSelection(rivals, data.current.summaries[phraseId]);
       return { phraseId, ids: ids.includes(rivalId) ? ids : [...ids, rivalId], highlighted: rivalId };
     });
+    go(0);
   }
   function toggle(id: string) {
     setSelection((old) => ({ ...old, ids: old.ids.includes(id) ? old.ids.filter((key) => key !== id) : [...old.ids, id], highlighted: old.highlighted === id ? null : old.highlighted }));
@@ -70,10 +105,10 @@ export function SearchPositions({ product, rivals, period }: { product: Product;
         </div>;
       })}
     </section>
-    <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(230px,0.9fr)_minmax(0,3fr)]">
-      <aside className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)]" aria-label="Отслеживаемые поисковые фразы">
-        <div className="border-b border-[var(--line)] px-3 py-2 text-xs text-[var(--sub)]">Поисковые фразы · {data.phrases.length}</div>
-        <div className="max-h-96 flex-1 overflow-y-auto overscroll-contain lg:max-h-[440px]">
+    <div ref={workspace} className="grid min-h-0 min-w-0 gap-3 lg:grid-cols-[minmax(230px,0.9fr)_minmax(0,3fr)]" style={{ height: viewport.desktop ? viewport.height : undefined }}>
+      <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)]" aria-label="Отслеживаемые поисковые фразы">
+        <div className="shrink-0 border-b border-[var(--line)] px-3 py-2 text-xs text-[var(--sub)]">Поисковые фразы · {data.phrases.length}</div>
+        <div className="max-h-60 min-h-0 flex-1 overflow-y-auto overscroll-contain lg:max-h-none">
           {data.phrases.map((item) => {
             const summary = data.current.summaries[item.id].own;
             return <button key={item.id} aria-pressed={phrase.id === item.id}
@@ -91,9 +126,17 @@ export function SearchPositions({ product, rivals, period }: { product: Product;
           })}
         </div>
       </aside>
-      <SearchPositionChart days={days} all={rivals} selected={selection.ids} phrase={phrase.label} highlighted={selection.highlighted} toggle={toggle} />
+      <div ref={panels} className="relative min-w-0 overflow-hidden" style={{ height: viewport.height, overflowAnchor: "none" }} aria-label="История и матрица поисковых позиций">
+        <section ref={historyPanel} className="flex h-full min-h-0 flex-col gap-2" tabIndex={-1} inert={section !== 0} aria-label="История поисковых позиций">
+          <SearchPositionChart days={days} all={rivals} selected={selection.ids} phrase={phrase.label} highlighted={selection.highlighted} toggle={toggle} />
+          <button className="competitor-section-link" onClick={() => go(1)}>Позиции по фразам <ArrowDown size={13} /></button>
+        </section>
+        <section ref={matrixPanel} className="flex h-full min-h-0 flex-col gap-2" tabIndex={-1} inert={section !== 1} aria-label="Матрица позиций по фразам">
+          <button className="competitor-section-link" onClick={() => go(0)}>История позиций <ArrowUp size={13} /></button>
+          <SearchPositionMatrix rivals={rivals} phrases={data.phrases} data={data.current} phraseId={phrase.id} selected={selection.ids} highlighted={selection.highlighted}
+            choosePhrase={choosePhrase} chooseCell={chooseCell} toggle={toggle} />
+        </section>
+      </div>
     </div>
-    <SearchPositionMatrix rivals={rivals} phrases={data.phrases} data={data.current} phraseId={phrase.id} selected={selection.ids} highlighted={selection.highlighted}
-      choosePhrase={choosePhrase} chooseCell={chooseCell} toggle={toggle} />
   </div>;
 }

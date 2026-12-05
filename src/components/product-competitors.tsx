@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Radar } from "lucide-react";
 import type { Product } from "../../lib/products";
 import { TooltipProvider } from "../../components/ui/tooltip";
-import { Modal } from "../../components/proc-ui";
+import { CompetitorMonitoring } from "./competitor-monitoring";
 import { competitorData } from "../lib/product-competitors";
 import type { ProductPeriod } from "./product-period";
 import { CompetitorComparison } from "./competitor-comparison";
@@ -64,7 +64,7 @@ export function ProductCompetitors({ p, period }: { p: Product; period: ProductP
       </nav>
       {view === "search" && <SearchPositions product={p} rivals={data.rivals} period={period} />}
       <div hidden={view !== "comparison"}>
-        {data.rivals.length === 1 ? <div className="pd-placeholder"><b>Прямые конкуренты не настроены</b><span>Добавление отслеживаемых товаров появится в разделе «Мониторинг».</span><button className="pc-btn mt-2" onClick={() => setMonitoring(true)}>Мониторинг</button></div> :
+        {data.rivals.length === 1 ? <div className="pd-placeholder"><b>Нет данных для сравнения</b><span>Управление отслеживаемыми товарами доступно в разделе «Мониторинг».</span><button className="pc-btn mt-2" onClick={() => setMonitoring(true)}>Мониторинг</button></div> :
           <div ref={scroll} className="competitor-scroll" data-compact={viewport.compact} style={{ height: viewport.height }} aria-label="Сравнение и историческая динамика">
             <section ref={first} className="competitor-section" tabIndex={-1} inert={currentSection !== 0} aria-label="Сравнение товаров">
               <div className="competitor-section-content"><CompetitorComparison data={data} /></div>
@@ -76,9 +76,7 @@ export function ProductCompetitors({ p, period }: { p: Product; period: ProductP
             </section>
           </div>}
       </div>
-      {monitoring && <Modal title="Мониторинг" desc="Управление отслеживаемыми конкурентами будет реализовано в следующей итерации." close={() => setMonitoring(false)}>
-        <div className="py-4 text-xs text-[var(--sub)]">Сейчас доступно сравнение прямых конкурентов на демонстрационных данных. Близкие аналоги не входят в аналитику.</div>
-      </Modal>}
+      <CompetitorMonitoring key={p.id} product={p} rivals={data.rivals} open={monitoring} onClose={() => setMonitoring(false)} />
     </div>
   </TooltipProvider>;
 }
