@@ -1,0 +1,28 @@
+.monitoring-dialog {
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+.monitoring-dialog label {
+  flex-direction: row;
+  align-items: center;
+  font-size: 12px;
+}
+
+.monitoring-table > [data-slot="table-container"] {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.monitoring-scroll,
+.monitoring-table > [data-slot="table-container"] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.monitoring-dialog [data-slot="table-row"],
+.monitoring-dialog [data-slot="table-head"] {
+  border-color: var(--line);
+}
