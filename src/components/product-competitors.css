@@ -1,0 +1,57 @@
+.competitor-scroll {
+  position: relative;
+  min-width: 0;
+}
+.competitor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 1px 1px 0;
+}
+.competitor-section + .competitor-section {
+  margin-top: 16px;
+}
+.competitor-section-link {
+  display: flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  border-block: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 11px;
+}
+.competitor-section-link:hover {
+  color: var(--copper);
+  background: var(--selected);
+}
+.competitor-scroll[data-snap="true"] {
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: thin;
+}
+.competitor-scroll[data-snap="true"] > .competitor-section {
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  margin-top: 0;
+}
+.competitor-scroll[data-snap="false"] .competitor-table-scroll {
+  max-height: 65vh;
+  flex: none;
+}
+.competitor-scroll[data-snap="false"] .competitor-chart-scroll {
+  max-height: 700px;
+}
+.competitor-scroll[data-snap="false"] .competitor-products {
+  max-height: 560px;
+}
+.competitor-root :is(.competitor-table-scroll, .competitor-chart-scroll, .competitor-products > div) {
+  scrollbar-width: thin;
+}
+@media (prefers-reduced-motion: reduce) {
+  .competitor-scroll { scroll-behavior: auto; }
+}

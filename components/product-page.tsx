@@ -14,6 +14,7 @@ import { ozonUrl, type Product } from "@/lib/products";
 import { ProductPeriodPicker, defaultProductPeriod } from "../src/components/product-period";
 import { ProductEconomics } from "../src/components/product-economics";
 import { ProductDynamics } from "../src/components/product-dynamics";
+import { ProductCompetitors } from "../src/components/product-competitors";
 
 const sections = [
   ["Обзор", LayoutDashboard],
@@ -72,6 +73,8 @@ export function ProductPage({ p }: { p: Product }) {
         <ProductEconomics p={p} period={period} />
       ) : tab === 2 ? (
         <ProductDynamics p={p} period={period} />
+      ) : tab === 3 ? (
+        <ProductCompetitors p={p} period={period} />
       ) : (
         <section className="pd-placeholder" aria-label={title}>
           <b>{title}</b>
