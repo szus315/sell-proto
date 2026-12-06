@@ -15,8 +15,8 @@ export function OverviewDemand({ days, before, open }: { days: DemandDay[]; befo
   const selected = buckets.find(b => b.time === active);
   const start = buckets[0]?.start ?? 0, end = buckets.at(-1)?.end ?? 1;
   return <OverviewWidget title="Динамика спроса" open={open}>
-    <div className="dynamics-chart px-3 pt-3 pb-2">
-      <div className="mb-2 grid grid-cols-2 gap-3">
+    <div className="dynamics-chart flex min-h-0 flex-1 flex-col px-3 pt-3 pb-2">
+      <div className="mb-2 grid shrink-0 grid-cols-2 gap-3">
         {[{ label: "Темп при наличии", now: current.availablePace, prev: before.availablePace, unit: " шт/дн", percent: false, help: "Заказы в дни известного положительного остатка / число таких дней. При покрытии остатков менее 90% не определяется." },
           { label: "Доступность", now: current.availability, prev: before.availability, unit: "%", percent: true, help: "Дни наличия / дни с известным остатком × 100%. При покрытии менее 90% не определяется. Неизвестные дни не считаются отсутствием товара." }].map(m => <div key={m.label}>
           <Tooltip><TooltipTrigger className="text-[11px] text-[var(--sub)]">{m.label}</TooltipTrigger><TooltipContent>{m.help}</TooltipContent></Tooltip>
@@ -24,10 +24,10 @@ export function OverviewDemand({ days, before, open }: { days: DemandDay[]; befo
           <div className="text-[10px] text-muted-foreground">Ранее: {m.prev === null ? "—" : demandNumber(m.prev) + m.unit}</div>
         </div>)}
       </div>
-      <div className="overflow-x-auto" style={{ scrollbarWidth: "thin", scrollbarColor: "var(--border) transparent" }}>
-        <div style={{ minWidth: Math.max(360, buckets.length * 14 + 112) }}>
-          <div className="h-[140px]" aria-label="Заказанные единицы по дням">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+      <div className="flex flex-1 flex-col overflow-x-auto" style={{ scrollbarWidth: "thin", scrollbarColor: "var(--border) transparent" }}>
+        <div className="flex flex-1 flex-col" style={{ minWidth: Math.max(360, buckets.length * 14 + 112) }}>
+          <div className="relative min-h-[140px] flex-1" aria-label="Заказанные единицы по дням">
+            <div className="absolute inset-0"><ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <ComposedChart data={buckets} margin={{ left: 72, right: 0, top: 8, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="2 5" />
                 <XAxis dataKey="time" type="number" scale="time" domain={[start, end]} allowDataOverflow ticks={buckets.filter((_, i) => i % Math.max(1, Math.ceil(buckets.length / 5)) === 0).map(b => b.time)} tickFormatter={demandDate} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} height={24} />
@@ -38,7 +38,7 @@ export function OverviewDemand({ days, before, open }: { days: DemandDay[]; befo
                   return active && day ? <div className="rounded border border-[var(--border)] bg-[var(--card)] p-2 text-xs"><b>{demandDate(day.start)}</b><div>Заказано: {demandNumber(day.orders)} шт</div><div>Остаток: {day.stock === null ? "Нет данных" : `${demandNumber(day.stock)} шт`}</div></div> : null;
                 }} />
               </ComposedChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer></div>
           </div>
           <DemandStateMatrix buckets={buckets} start={start} end={end} left={72} right={40} showStock showAds={false} activeTime={active} onHover={setActive} />
         </div>

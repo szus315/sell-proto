@@ -18,5 +18,11 @@ export function overviewChange(now: number | null, before: number | null, percen
   if (now === null || before === null) return "Нет данных для сравнения";
   if (!percentagePoints && before === 0) return now === 0 ? "Без изменений" : "База сравнения — 0";
   const delta = percentagePoints ? now - before : (now - before) / Math.abs(before) * 100;
+  if (Number(delta.toFixed(1)) === 0) return "Без изменений";
   return `${delta > 0 ? "+" : ""}${demandNumber(delta)}${percentagePoints ? " п.п." : "%"}`;
+}
+
+export function overviewChangeColor(now: number | null, before: number | null, percentagePoints = false) {
+  if (now === null || before === null || overviewChange(now, before, percentagePoints) === "Без изменений") return "text-muted-foreground";
+  return now > before ? "text-[var(--success)]" : now < before ? "text-[var(--error)]" : "text-muted-foreground";
 }

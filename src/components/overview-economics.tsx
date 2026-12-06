@@ -28,7 +28,7 @@ export function OverviewEconomics({ data, method, open }: { data: Economics; met
           <div className="flex h-5 overflow-hidden rounded bg-[var(--muted)]">{groups.filter(g => g.known > 0).map(g => <Tooltip key={g.label}><TooltipTrigger className="h-full shrink-0" style={{ width: `${g.known / scale * 100}%`, background: g.color }} aria-label={`${g.label}: ${amountLabel(perUnit(g.known), true)}${g.amount === null ? ", известная часть" : ""}`} /><TooltipContent>{g.label}: {amountLabel(perUnit(g.known), true)} · {ratioLabel(shareOf(g.known, data.revenue))} выручки{g.amount === null ? " · только известная часть" : ""}</TooltipContent></Tooltip>)}</div>
           {result.knownCosts > data.revenue && data.revenue > 0 && <span className="pointer-events-none absolute inset-y-0 border-l-2 border-dashed border-[var(--foreground)]" style={{ left: `${data.revenue / scale * 100}%` }} />}
         </div>
-        <div className="mt-1 text-[10px] text-muted-foreground">{result.knownCosts > data.revenue ? "Пунктир — 100% выручки; расходы выше выручки" : !result.complete ? "Только известные расходы; прибыль не определена" : "Структура выручки · на единицу"}</div>
+        {(result.knownCosts > data.revenue || !result.complete) && <div className="mt-1 text-[10px] text-muted-foreground">{result.knownCosts > data.revenue ? "Пунктир — 100% выручки; расходы выше выручки" : "Только известные расходы; прибыль не определена"}</div>}
       </> : <p className="py-2 text-xs text-muted-foreground">Нет продаж для расчёта на единицу</p>}
       <dl className="mt-2 text-[11px]">
         <div className="flex justify-between border-b border-[var(--line)] py-1"><dt>Выручка на единицу</dt><dd className="text-[var(--success)]">{amountLabel(perUnit(data.revenue), true)}</dd></div>
