@@ -15,6 +15,7 @@ import { ProductPeriodPicker, defaultProductPeriod } from "../src/components/pro
 import { ProductEconomics } from "../src/components/product-economics";
 import { ProductDynamics } from "../src/components/product-dynamics";
 import { ProductCompetitors } from "../src/components/product-competitors";
+import { ProductPromotion } from "../src/components/product-promotion";
 
 const sections = [
   ["Обзор", LayoutDashboard],
@@ -75,6 +76,8 @@ export function ProductPage({ p }: { p: Product }) {
         <ProductDynamics p={p} period={period} />
       ) : tab === 3 ? (
         <ProductCompetitors p={p} period={period} />
+      ) : tab === 4 ? (
+        <ProductPromotion key={p.id} p={p} period={period} />
       ) : (
         <section className="pd-placeholder" aria-label={title}>
           <b>{title}</b>
