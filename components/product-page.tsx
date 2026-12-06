@@ -16,6 +16,7 @@ import { ProductEconomics } from "../src/components/product-economics";
 import { ProductDynamics } from "../src/components/product-dynamics";
 import { ProductCompetitors } from "../src/components/product-competitors";
 import { ProductPromotion } from "../src/components/product-promotion";
+import { ProductOverview, type OverviewDestination } from "../src/components/product-overview";
 
 const sections = [
   ["Обзор", LayoutDashboard],
@@ -30,6 +31,13 @@ export function ProductPage({ p }: { p: Product }) {
   const [tab, setTab] = useState(0),
     [period, setPeriod] = useState(defaultProductPeriod),
     [title] = sections[tab];
+  const [competitorView, setCompetitorView] = useState<"comparison" | "search">("comparison");
+  function navigateOverview(destination: OverviewDestination) {
+    if (destination === "comparison" || destination === "search") {
+      setCompetitorView(destination);
+      setTab(3);
+    } else setTab(destination === "economics" ? 1 : destination === "dynamics" ? 2 : 4);
+  }
   return (
     <div className="pc pd">
       <a href="#products" className="pd-back">
@@ -70,12 +78,14 @@ export function ProductPage({ p }: { p: Product }) {
           </button>
         ))}
       </nav>
-      {tab === 1 ? (
+      {tab === 0 ? (
+        <ProductOverview product={p} period={period} navigate={navigateOverview} />
+      ) : tab === 1 ? (
         <ProductEconomics p={p} period={period} />
       ) : tab === 2 ? (
         <ProductDynamics p={p} period={period} />
       ) : tab === 3 ? (
-        <ProductCompetitors p={p} period={period} />
+        <ProductCompetitors p={p} period={period} initialView={competitorView} />
       ) : tab === 4 ? (
         <ProductPromotion key={p.id} p={p} period={period} />
       ) : (

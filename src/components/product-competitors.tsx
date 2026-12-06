@@ -12,8 +12,8 @@ import { CompetitorHistory } from "./competitor-history";
 import { SearchPositions } from "./search-positions";
 import "./product-competitors.css";
 
-export function ProductCompetitors({ p, period }: { p: Product; period: ProductPeriod }) {
-  const [view, setView] = useState("comparison");
+export function ProductCompetitors({ p, period, initialView = "comparison" }: { p: Product; period: ProductPeriod; initialView?: "comparison" | "search" }) {
+  const [view, setView] = useState<string>(initialView);
   const [monitoring, setMonitoring] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
   const first = useRef<HTMLElement>(null), second = useRef<HTMLElement>(null);

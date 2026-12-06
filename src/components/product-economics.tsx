@@ -1,16 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Info } from "lucide-react";
 import type { Product } from "../../lib/products";
 import { Segmented } from "../../components/products-ui";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "../../components/ui/tooltip";
 import { type ProductPeriod, productPeriodLabel } from "./product-period";
-import { economics, previousPeriod, totals, amountLabel, ratioLabel, type Method } from "../lib/product-economics";
+import { economics, previousPeriod, totals, amountLabel, ratioLabel } from "../lib/product-economics";
+import { useEconomicsMethod } from "../hooks/use-economics-method";
 import { ProductUnitEconomics } from "./product-unit-economics";
-
-const storageKey = "sellcenter.products.economics.method";
-let lastMethod: Method = { mode: "actual", basis: "sale" };
 const help = {
   revenue: "Стоимость проданных товаров после скидок продавца и возвратов, до удержания расходов площадки.",
   profit: "Выручка минус себестоимость и все применимые расходы, включая рекламу ровно один раз. Налоги не учитываются. Если часть расходов неизвестна, прибыль не определена.",
@@ -29,21 +26,7 @@ function comparison(now: number | null, prev: number | null, ratio: boolean) {
 }
 
 export function ProductEconomics({ p, period }: { p: Product; period: ProductPeriod }) {
-  const [method, setMethod] = useState<Method | null>(null);
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem(storageKey) || "null");
-      if (stored && ["actual", "forecast"].includes(stored.mode) && ["order", "sale"].includes(stored.basis)) {
-        lastMethod = { mode: stored.mode, basis: stored.basis };
-      }
-    } catch { /* Use the last in-memory selection if browser storage is unavailable. */ }
-    setMethod(lastMethod);
-  }, []);
-  function select(next: Method) {
-    lastMethod = next;
-    setMethod(next);
-    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Selection remains available for this session. */ }
-  }
+  const [method, select] = useEconomicsMethod();
   if (!method) return <div className="py-4 text-xs text-[var(--muted-foreground)]" role="status">Загрузка экономики…</div>;
   const previousRange = previousPeriod(period);
   const current = economics(p, period, method), previous = economics(p, previousRange, method);
