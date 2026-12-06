@@ -1,0 +1,59 @@
+.analytical-workspace {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+}
+
+.analytical-panel-heading {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.analytical-workspace .pd-seg {
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.analytical-workspace .pd-seg button {
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.analytical-workspace .pd-seg button.on {
+  background: var(--selected);
+  color: var(--copper);
+}
+
+.analytical-workspace .analytical-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  overscroll-behavior: contain;
+}
+
+.analytical-sidebar-right {
+  border-left: 1px solid var(--line);
+}
+
+.analytical-sidebar-left {
+  border-right: 1px solid var(--line);
+}
+
+@media (max-width: 1023px) {
+  .analytical-sidebar-right { border-left: 0; border-top: 1px solid var(--line); }
+  .analytical-sidebar-left { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+
+.competitor-scroll[data-compact="true"] .analytical-sidebar-right {
+  border-left: 0;
+  border-top: 1px solid var(--line);
+}

@@ -9,8 +9,8 @@ export function SearchPositionMatrix({ rivals, phrases, data, phraseId, selected
   choosePhrase: (id: string) => void; chooseCell: (phrase: string, rival: string) => void; toggle: (id: string) => void;
 }) {
   const rows = [...rivals].sort((a, b) => Number(b.own) - Number(a.own) || searchOrder(a, b, data.summaries[phraseId]));
-  return <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)]" aria-label="Матрица поисковых позиций">
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2">
+  return <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" aria-label="Матрица поисковых позиций">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] p-3">
       <h3 className="text-xs font-medium">Позиции по фразам</h3>
       <div className="flex flex-wrap gap-3 text-[10px] text-[var(--sub)]">
         {[["var(--success)", "1–3", 0.75], ["var(--success)", "4–10", 0.4], ["var(--warning)", "11–20", 0.6], ["var(--error)", "21+", 0.6], ["var(--muted-foreground)", "Нет данных", 0.5]].map(([color, label, opacity]) =>
@@ -18,7 +18,7 @@ export function SearchPositionMatrix({ rivals, phrases, data, phraseId, selected
         <span>&gt;N — вне просмотренной выдачи</span>
       </div>
     </div>
-    <div className="min-h-0 flex-1 overflow-auto overscroll-contain" tabIndex={0} aria-label="Прокручиваемая таблица позиций">
+    <div className="analytical-scroll min-h-0 flex-1 overflow-auto overscroll-contain" tabIndex={0} aria-label="Прокручиваемая таблица позиций">
       <table className="w-full border-separate border-spacing-0 text-xs tabular-nums" style={{ minWidth: 240 + phrases.length * 130 }}>
         <thead className="sticky top-0 z-30 bg-[var(--elevated)] text-[var(--sub)]"><tr className="h-14">
           <th className="sticky left-0 z-40 w-60 min-w-60 border-b border-[var(--line)] bg-[var(--elevated)] px-3 text-left font-medium">Товар</th>

@@ -9,6 +9,7 @@ import { dailySearch, defaultSearchSelection, positionDetail, positionLabel, sea
 import { productPeriodLabel, type ProductPeriod } from "./product-period";
 import { SearchPositionChart } from "./search-position-chart";
 import { SearchPositionMatrix } from "./search-position-matrix";
+import "./analytical-workspace.css";
 
 const number = (value: number | null, percent = false) => value === null ? "—" : new Intl.NumberFormat("ru-RU", { maximumFractionDigits: percent ? 1 : 0 }).format(value) + (percent ? "%" : "");
 const metricHelp = {
@@ -105,10 +106,10 @@ export function SearchPositions({ product, rivals, period }: { product: Product;
         </div>;
       })}
     </section>
-    <div ref={workspace} className="grid min-h-0 min-w-0 gap-3 lg:grid-cols-[minmax(230px,0.9fr)_minmax(0,3fr)]" style={{ height: viewport.desktop ? viewport.height : undefined }}>
-      <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)]" aria-label="Отслеживаемые поисковые фразы">
-        <div className="shrink-0 border-b border-[var(--line)] px-3 py-2 text-xs text-[var(--sub)]">Поисковые фразы · {data.phrases.length}</div>
-        <div className="max-h-60 min-h-0 flex-1 overflow-y-auto overscroll-contain lg:max-h-none">
+    <div ref={workspace} className="analytical-workspace grid min-h-0 min-w-0 lg:grid-cols-[minmax(230px,0.9fr)_minmax(0,3fr)]" style={{ height: viewport.desktop ? viewport.height : undefined }}>
+      <aside className="analytical-sidebar-left flex min-h-0 min-w-0 flex-col overflow-hidden" aria-label="Отслеживаемые поисковые фразы">
+        <div className="analytical-panel-heading">Поисковые фразы · {data.phrases.length}</div>
+        <div className="analytical-scroll max-h-60 min-h-0 flex-1 overflow-y-auto overscroll-contain lg:max-h-none">
           {data.phrases.map((item) => {
             const summary = data.current.summaries[item.id].own;
             return <button key={item.id} aria-pressed={phrase.id === item.id}
@@ -126,12 +127,12 @@ export function SearchPositions({ product, rivals, period }: { product: Product;
           })}
         </div>
       </aside>
-      <div ref={panels} className="relative min-w-0 overflow-hidden" style={{ height: viewport.height, overflowAnchor: "none" }} aria-label="История и матрица поисковых позиций">
-        <section ref={historyPanel} className="flex h-full min-h-0 flex-col gap-2" tabIndex={-1} inert={section !== 0} aria-label="История поисковых позиций">
+      <div ref={panels} className="relative min-h-0 min-w-0 overflow-hidden" style={{ height: viewport.desktop ? "100%" : viewport.height, overflowAnchor: "none" }} aria-label="История и матрица поисковых позиций">
+        <section ref={historyPanel} className="flex h-full min-h-0 flex-col" tabIndex={-1} inert={section !== 0} aria-label="История поисковых позиций">
           <SearchPositionChart days={days} all={rivals} selected={selection.ids} phrase={phrase.label} highlighted={selection.highlighted} toggle={toggle} />
           <button className="competitor-section-link" onClick={() => go(1)}>Позиции по фразам <ArrowDown size={13} /></button>
         </section>
-        <section ref={matrixPanel} className="flex h-full min-h-0 flex-col gap-2" tabIndex={-1} inert={section !== 1} aria-label="Матрица позиций по фразам">
+        <section ref={matrixPanel} className="flex h-full min-h-0 flex-col" tabIndex={-1} inert={section !== 1} aria-label="Матрица позиций по фразам">
           <button className="competitor-section-link" onClick={() => go(0)}>История позиций <ArrowUp size={13} /></button>
           <SearchPositionMatrix rivals={rivals} phrases={data.phrases} data={data.current} phraseId={phrase.id} selected={selection.ids} highlighted={selection.highlighted}
             choosePhrase={choosePhrase} chooseCell={chooseCell} toggle={toggle} />

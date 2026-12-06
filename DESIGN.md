@@ -63,3 +63,14 @@ The wide layout expands sidebar and gutters from 1750px. At 1150px gutters narro
 `app/layout.tsx`: Geist and browser theme. `components/shell.tsx`: navigation, header and fixture-only hash routing. `components/primitives.tsx`: shared page title, resource identity, status, tabs, period, metrics, table, menu and overlays. `components/ui/button.tsx` and `components/ui/chart.tsx`: shadcn primitives. `components/catalog.tsx`: live Foundations and Components specimens. `components/patterns.tsx`: library-only miniatures and links.
 
 Avoid brown content surfaces, page-specific palettes, colored financial values without semantic meaning, gradients, glass effects, oversized dashboard tiles, technical eyebrows on business screens, placeholder-only labels and unexplained icon-only actions. Do not copy the demo's records or simulated operations into production. See `DESIGN-HANDOFF.md`.
+
+
+## Analytical workspace · Graphite & Copper
+
+Use the product Promotion workspace as the visual reference. Charts and their contextual sidebar form one continuous surface: `--card` background, one 1px `--line` outer border, 9px outer radius, no gap between columns, and no separate inner cards or rounded corners. A single 1px `--line` divider separates chart and sidebar.
+
+Sidebar headings use 12px medium foreground text, 8px vertical / 12px horizontal padding and a bottom divider. Chart toolbars use 12px padding and thin dividers. Compact granularity/mode controls use 10px text, 4px × 8px padding and 4px corners; no enclosing control frame, active `--selected` surface with `--copper` text. Preserve existing labels, options and interactions.
+
+Retain contextual placement and widths: competitor products on the right, search phrases on the left, promotion campaigns on the right. Do not force identical sidebar widths. Fill the available height; lists, charts and matrices retain independent internal scrolling, with thin `--border` scrollbars and overscroll containment. Existing narrow/short-screen stacking uses a horizontal divider instead of a vertical one.
+
+Reusable styles live in `src/components/analytical-workspace.css`; keep the existing components and avoid a universal workspace abstraction. This pattern affects visual framing only, not KPI, chart calculations, series selection, or programmatic section navigation.

@@ -7,6 +7,7 @@ import { changeLabel, competitorBuckets, competitorNumber as fmt, sortedRivals, 
 import { DAY, demandDate, type Grain } from "../lib/product-dynamics";
 import { Availability } from "./competitor-comparison";
 import { CompetitorHistoryArea, RIVAL_LEFT, RIVAL_RIGHT } from "./competitor-history-chart";
+import "./analytical-workspace.css";
 
 export function CompetitorHistory({ data }: { data: RivalDataset }) {
   const [chosen, setChosen] = useState(() => new Set(sortedRivals(data.rivals).slice(0, 4).map((r) => r.id)));
@@ -28,8 +29,8 @@ export function CompetitorHistory({ data }: { data: RivalDataset }) {
   const active = buckets.find((b) => b.time === inspect.time);
   const start = buckets[0]?.start ?? 0, end = buckets.at(-1)?.end ?? 1;
   const hidden = rivals.filter((r) => !chosen.has(r.id));
-  return <div className="competitor-history-layout grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(210px,1fr)]">
-    <div className="relative flex min-h-0 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)]">
+  return <div className="analytical-workspace competitor-history-layout grid min-h-0 min-w-0 flex-1 lg:grid-cols-[minmax(0,3fr)_minmax(210px,1fr)]">
+    <div className="relative flex min-h-0 min-w-0 flex-col overflow-hidden">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] p-3">
         <Segmented label="Гранулярность истории конкурентов" value={grain} onChange={(v) => { setGrain(v); onInspect(null, null); }} options={[["day", "Дни"], ["week", "Недели"], ["month", "Месяцы"]]} />
         <Segmented label="Отображение продаж" value={mode} onChange={(v) => { setMode(v); onInspect(null, null); }} options={[["count", "Количество"], ["share", "Доля"]]} />
@@ -37,7 +38,7 @@ export function CompetitorHistory({ data }: { data: RivalDataset }) {
           <i className="h-2.5 w-2.5 rounded-[2px] border border-[var(--sub)]" style={{ background: showMedian ? "var(--sub)" : "transparent" }} />Медиана цен
         </button>
       </div>
-      <div className="competitor-chart-scroll flex min-h-0 flex-1 flex-col overflow-auto pb-3">
+      <div className="analytical-scroll competitor-chart-scroll flex min-h-0 flex-1 flex-col overflow-auto pb-3">
         <div className="flex flex-1 flex-col" style={{ minWidth: Math.max(580, buckets.length * 14 + RIVAL_LEFT + RIVAL_RIGHT) }}>
           <CompetitorHistoryArea buckets={buckets} selected={selected} all={data.rivals} kind="price" showMedian={showMedian}
             activeTime={active?.time ?? null} highlight={inspect.id} onInspect={onInspect} />
@@ -88,9 +89,9 @@ export function CompetitorHistory({ data }: { data: RivalDataset }) {
         <div className="mt-1 text-[var(--muted-foreground)]">Наличие: в наличии / отсутствует / нет данных</div>
       </div>}
     </div>
-    <aside className="competitor-products flex min-h-0 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)]" aria-label="Товары на графиках">
-      <div className="border-b border-[var(--line)] px-3 py-2 text-xs text-[var(--sub)]">Товары · {chosen.size} из {rivals.length}</div>
-      <div className="min-h-0 flex-1 overflow-auto">
+    <aside className="analytical-sidebar-right competitor-products flex min-h-0 min-w-0 flex-col overflow-hidden" aria-label="Товары на графиках">
+      <div className="analytical-panel-heading">Товары · {chosen.size} из {rivals.length}</div>
+      <div className="analytical-scroll min-h-0 flex-1 overflow-auto">
         {rivals.map((r) => {
           const enabled = chosen.has(r.id);
           return <button key={r.id} aria-pressed={enabled}

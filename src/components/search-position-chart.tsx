@@ -124,8 +124,8 @@ export function SearchPositionChart({ days, all, selected, phrase, highlighted, 
     setActiveTime(null); pending.current = null;
     return () => { if (frame.current !== null) cancelAnimationFrame(frame.current); frame.current = null; };
   }, [days]);
-  return <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)]" aria-label="История поисковых позиций">
-    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] px-3 py-2">
+  return <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" aria-label="История поисковых позиций">
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] p-3">
       <div className="min-w-0"><h3 className="truncate text-xs font-medium" title={phrase}>{phrase}</h3><span className="text-[10px] text-[var(--muted-foreground)]">Позиция 1 — сверху · дни</span></div>
       <DropdownMenu>
         <DropdownMenuTrigger className="pc-btn shrink-0">Товары · {selected.length}<ChevronDown size={12} /></DropdownMenuTrigger>
