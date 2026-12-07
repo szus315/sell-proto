@@ -1,9 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Info } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns2, Info } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../../components/ui/tooltip";
-import { changeLabel, competitorNumber as fmt, searchPosition, type RivalDataset, type RivalSummary } from "../lib/product-competitors";
+import { changeLabel, competitorNumber as fmt, type RivalDataset, type RivalSummary } from "../lib/product-competitors";
+
+import type { Product } from "../../lib/products";
+import type { ProductPeriod } from "./product-period";
+import { CompetitorPairComparison } from "./competitor-pair-comparison";
+import { searchDataset, positionLabel, positionDetail } from "../lib/search-positions";
 
 type Sort = "price" | "sales" | "change" | "stock" | "rating" | "reviews" | "position";
 const cols: [Sort, string][] = [["price", "Витринная цена"], ["sales", "Продажи"], ["change", "Динамика продаж"], ["stock", "Наличие"], ["rating", "Рейтинг"], ["reviews", "Отзывы"], ["position", "Позиция в поиске"]];
@@ -23,13 +28,16 @@ function SalesSpark({ rival }: { rival: RivalSummary }) {
   if (line) lines.push(line);
   return <svg width="56" height="20" aria-hidden="true">{lines.map((points, i) => <polyline key={i} points={points} fill="none" stroke={rival.color} strokeWidth="1.3" />)}</svg>;
 }
-export function CompetitorComparison({ data }: { data: RivalDataset }) {
+export function CompetitorComparison({ data, product, period }: { data: RivalDataset; product: Product; period: ProductPeriod }) {
+  const [pairId, setPairId] = useState<string | null>(null);
+  const search = useMemo(() => searchDataset(product, data.rivals, period), [product, data.rivals, period.start, period.end]);
   const [sort, setSort] = useState<{ key: Sort; desc: boolean }>({ key: "sales", desc: true });
   const [phrase, setPhrase] = useState(0);
   const [hover, setHover] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const ownRow = useRef<HTMLTableRowElement>(null);
   const rowRefs = useRef(new Map<string, HTMLTableRowElement>());
+  const observation = (r: RivalSummary) => search.current.summaries[search.phrases[phrase]?.id]?.[r.id]?.latest ?? null;
   const own = data.rivals[0];
   const share = data.total && own.sales !== null ? own.sales / data.total * 100 : null;
   const previousShare = data.previousTotal && own.previous !== null ? own.previous / data.previousTotal * 100 : null;
@@ -39,7 +47,7 @@ export function CompetitorComparison({ data }: { data: RivalDataset }) {
     { label: "Наша цена", value: own.price, previous: own.previousPrice, suffix: " ₽", help: "Последняя известная витринная цена в выбранном периоде. Ранее — последнее известное наблюдение предыдущего периода такой же длительности." },
     { label: "Медиана цен", value: data.median, previous: data.previousMedian, suffix: " ₽", help: "Медиана последних известных витринных цен всех прямых конкурентов. Наш товар не включён, неизвестные цены пропускаются. Выбор товаров на графике не влияет на медиану." },
   ];
-  const value = (r: RivalSummary, key: Sort): number | null => key === "position" ? typeof searchPosition(r, phrase) === "number" ? searchPosition(r, phrase) as number : null : key === "stock" ? r.stock === null ? null : Number(r.stock) : r[key];
+  const value = (r: RivalSummary, key: Sort): number | null => key === "position" ? observation(r)?.kind === "found" ? (observation(r) as { position: number }).position : null : key === "stock" ? r.stock === null ? null : Number(r.stock) : r[key];
   const rows = [own, ...data.rivals.filter((r) => !r.own).sort((a, b) => {
     const av = value(a, sort.key), bv = value(b, sort.key);
     if (av === null) return bv === null ? 0 : 1;
@@ -67,7 +75,7 @@ export function CompetitorComparison({ data }: { data: RivalDataset }) {
         <span className="text-[11px] text-[var(--sub)]">Прямые конкуренты · {data.rivals.length - 1} · оценочные продажи</span>
         <label className="flex items-center gap-2 text-[10px] text-[var(--sub)]">Поисковая фраза
           <select aria-label="Поисковая фраза" className="max-w-64 rounded border border-[var(--border)] bg-[var(--elevated)] px-2 py-1 text-xs" value={phrase} onChange={(e) => setPhrase(Number(e.target.value))}>
-            {data.phrases.map((text, i) => <option key={i} value={i}>{text}</option>)}
+            {search.phrases.map((item, i) => <option key={item.id} value={i}>{item.label}</option>)}
           </select>
         </label>
       </div>
@@ -88,6 +96,7 @@ export function CompetitorComparison({ data }: { data: RivalDataset }) {
             {cols.map(([key, text]) => <th key={key} className="px-3 text-right font-medium" aria-sort={sort.key === key ? sort.desc ? "descending" : "ascending" : "none"}>
               <button className="inline-flex items-center gap-1 whitespace-nowrap" onClick={() => setSort((old) => ({ key, desc: old.key === key ? !old.desc : true }))}>{text}{sort.key === key ? sort.desc ? <ArrowDown size={11} /> : <ArrowUp size={11} /> : <ArrowUpDown size={11} />}</button>
             </th>)}
+            <th className="w-12 px-3"><span className="sr-only">Попарное сравнение</span></th>
           </tr></thead>
           <tbody>{rows.map((r) => <tr key={r.id} ref={(node) => { if (node) rowRefs.current.set(r.id, node); else rowRefs.current.delete(r.id); if (r.own) ownRow.current = node; }}
             className={r.own ? "sticky top-11 z-20" : ""}
@@ -103,10 +112,12 @@ export function CompetitorComparison({ data }: { data: RivalDataset }) {
             <td className="border-b border-[var(--line)] px-3 text-right"><Availability value={r.stock} /></td>
             <td className="border-b border-[var(--line)] px-3 text-right">{fmt(r.rating, "", 1)}</td>
             <td className="border-b border-[var(--line)] px-3 text-right">{fmt(r.reviews)}</td>
-            <td className="border-b border-[var(--line)] px-3 text-right"><span title="Последний снимок выбранной фразы; просмотрены первые 100 позиций">{searchPosition(r, phrase) === "outside" ? "> 100" : searchPosition(r, phrase) === null ? "н/д" : searchPosition(r, phrase)}</span></td>
+            <td className="border-b border-[var(--line)] px-3 text-right"><span title={positionDetail(observation(r))}>{positionLabel(observation(r))}</span></td>
+            <td className="border-b border-[var(--line)] px-3">{!r.own && <Tooltip><TooltipTrigger className="pc-icon" aria-label={`Сравнить с нашим товаром: ${r.name}`} onClick={() => setPairId(r.id)}><Columns2 size={15} /></TooltipTrigger><TooltipContent>Сравнить с нашим товаром</TooltipContent></Tooltip>}</td>
           </tr>)}</tbody>
         </table>
       </div>
     </div>
+    {pairId && <CompetitorPairComparison product={product} period={period} data={data} rivalId={pairId} select={setPairId} close={() => setPairId(null)} />}
   </div>;
 }

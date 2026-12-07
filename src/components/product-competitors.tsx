@@ -67,7 +67,7 @@ export function ProductCompetitors({ p, period, initialView = "comparison" }: { 
         {data.rivals.length === 1 ? <div className="pd-placeholder"><b>Нет данных для сравнения</b><span>Управление отслеживаемыми товарами доступно в разделе «Мониторинг».</span><button className="pc-btn mt-2" onClick={() => setMonitoring(true)}>Мониторинг</button></div> :
           <div ref={scroll} className="competitor-scroll" data-compact={viewport.compact} style={{ height: viewport.height }} aria-label="Сравнение и историческая динамика">
             <section ref={first} className="competitor-section" tabIndex={-1} inert={currentSection !== 0} aria-label="Сравнение товаров">
-              <div className="competitor-section-content"><CompetitorComparison data={data} /></div>
+              <div className="competitor-section-content"><CompetitorComparison data={data} product={p} period={period} /></div>
               <button className="competitor-section-link" onClick={() => go(1)}>Графики <ArrowDown size={13} /></button>
             </section>
             <section ref={second} className="competitor-section" tabIndex={-1} inert={currentSection !== 1} aria-label="Историческая динамика">
